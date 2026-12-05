@@ -153,13 +153,23 @@ async function detectDeviceInfo() {
     deviceType = "iPhone";
     osName = "iOS";
     const match = ua.match(/(?:iPhone\s+)?OS\s+(\d+[_.]\d+(?:[_.]\d+)?)/i);
-    if (match) osVersion = match[1].replace(/_/g, ".");
+    const verMatch = ua.match(/Version\/(\d+(?:\.\d+)+)/i);
+    if (match) {
+      osVersion = match[1].replace(/_/g, ".");
+    } else if (verMatch) {
+      osVersion = verMatch[1];
+    }
     modelHint = "iPhone (الموديل الدقيق محجوب في Safari/iOS)";
   } else if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
     deviceType = "iPad";
     osName = "iPadOS";
     const match = ua.match(/(?:CPU\s+OS|OS)\s+(\d+[_.]\d+(?:[_.]\d+)?)/i);
-    if (match) osVersion = match[1].replace(/_/g, ".");
+    const verMatch = ua.match(/Version\/(\d+(?:\.\d+)+)/i);
+    if (match) {
+      osVersion = match[1].replace(/_/g, ".");
+    } else if (verMatch) {
+      osVersion = verMatch[1];
+    }
     modelHint = "iPad (الموديل الدقيق محجوب في Safari/iPadOS)";
   } else if (/Android/i.test(ua)) {
     deviceType = "Android";
@@ -183,7 +193,10 @@ async function detectDeviceInfo() {
 
   if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
     try {
-      const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]);
+      const hints = await Promise.race([
+        navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]),
+        new Promise((resolve) => setTimeout(() => resolve(null), 1500))
+      ]);
       if (hints && hints.model) {
         modelHint = hints.model;
       }
