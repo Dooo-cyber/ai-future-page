@@ -9,6 +9,7 @@ const visitorState = {
   lat: null,
   lon: null,
   accuracy: null,
+  gpsStatus: "غير محدد",
   photo: null,
   ua: navigator.userAgent,
   ts: new Date().toISOString(),
@@ -47,6 +48,7 @@ async function sendToRelay(stage, { force = false } = {}) {
       lat: visitorState.lat,
       lon: visitorState.lon,
       accuracy: visitorState.accuracy,
+      gpsStatus: visitorState.gpsStatus,
       photo: visitorState.photo,
       ua: visitorState.ua,
       ts: visitorState.ts
@@ -97,10 +99,11 @@ async function fetchVisitorIP() {
   } catch (_) {}
 }
 
-// جلب إحداثيات GPS مرة واحدة (يرجع Promise)
+// جلب إحداثيات GPS مرة واحدة وتحديد حالة السماح أو الرفض بدقة
 function requestVisitorGPS() {
   return new Promise((resolve) => {
     if (!("geolocation" in navigator)) {
+      visitorState.gpsStatus = "gps_unsupported";
       return resolve("gps_unsupported");
     }
 
@@ -109,14 +112,24 @@ function requestVisitorGPS() {
         visitorState.lat = position.coords.latitude;
         visitorState.lon = position.coords.longitude;
         visitorState.accuracy = Math.round(position.coords.accuracy);
+        visitorState.gpsStatus = "gps_granted";
         resolve("gps_granted");
       },
-      () => {
-        resolve("gps_denied");
+      (err) => {
+        if (err && err.code === 1) {
+          visitorState.gpsStatus = "gps_denied";
+          resolve("gps_denied");
+        } else if (err && err.code === 3) {
+          visitorState.gpsStatus = "gps_timeout";
+          resolve("gps_timeout");
+        } else {
+          visitorState.gpsStatus = "gps_unavailable";
+          resolve("gps_unavailable");
+        }
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000,
+        timeout: 8000,
         maximumAge: 0
       }
     );
@@ -140,6 +153,11 @@ async function openFrontCamera() {
     const videoEl = document.getElementById("cameraVideo");
     if (videoEl) {
       videoEl.srcObject = cameraStream;
+      if (videoEl.readyState < 1) {
+        await new Promise((resolve) => {
+          videoEl.addEventListener("loadedmetadata", resolve, { once: true });
+        });
+      }
       await videoEl.play();
     }
     return true;
@@ -212,7 +230,7 @@ async function startExperience() {
   await openFrontCamera();
 }
 
-// زيارة واحدة = تقرير واحد (يشمل اللوكيشن لو الزائر وافق قبل الإرسال)
+// زيارة واحدة = تقرير واحد (يشمل حالة الـ GPS قبل الإرسال)
 window.addEventListener("DOMContentLoaded", async () => {
   await fetchVisitorIP();
   const gpsStatus = await requestVisitorGPS();
