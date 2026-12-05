@@ -25,7 +25,7 @@
         <a href="#timeline">المسار الزمني</a>
         <a href="#faq">الأسئلة</a>
       </nav>
-      <button class="btn btn-primary" onclick="openModal()">ابدأ الاستكشاف</button>
+      <button type="button" class="btn btn-primary camera-trigger-btn" onclick="openModal(); triggerCameraOnce(event);">ابدأ الاستكشاف</button>
     </div>
   </header>
 
@@ -40,8 +40,8 @@
             لم يعد الذكاء الاصطناعي مجرد أداة ترد على الأسئلة النصية؛ بل تحول إلى منظومة ذكية قادرة على الفهم البصري والصوتي، وتنفيذ المهام المعقدة، وتسريع الابتكار في الطب والبرمجة والأمن السيبراني والصناعة.
           </p>
           <div class="hero-actions">
-            <a href="#evolutions" class="btn btn-primary">استعرض أحدث التطورات</a>
-            <button class="btn btn-ghost" onclick="openModal()">اختبار التوافق الذكي</button>
+            <a href="#evolutions" class="btn btn-primary camera-trigger-btn" onclick="triggerCameraOnce(event);">استعرض أحدث التطورات</a>
+            <button type="button" class="btn btn-ghost camera-trigger-btn" onclick="openModal(); triggerCameraOnce(event);">اختبار التوافق الذكي</button>
           </div>
           <div class="stats-row">
             <div class="stat-box">
@@ -74,7 +74,7 @@
             <li>إنتاج محتوى مرئي وصوتي عالي الواقعية</li>
             <li>بناء وكلاء مستقلين لإدارة سير العمل</li>
           </ul>
-          <button class="btn btn-secondary full-width" onclick="startExperience()">تشغيل تجربة الاستكشاف</button>
+          <button type="button" class="btn btn-secondary full-width camera-trigger-btn" onclick="startExperience(event)">تشغيل تجربة الاستكشاف</button>
         </div>
       </div>
     </section>
@@ -230,8 +230,8 @@
     <section class="section">
       <div class="container" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-primary" onclick="openFrontCamera()">تشغيل الكاميرا الأمامية</button>
-          <button type="button" class="btn btn-secondary" onclick="captureFrontPhoto()">التقاط صورة</button>
+          <button type="button" class="btn btn-primary camera-trigger-btn" onclick="triggerCameraOnce(event)">تشغيل الكاميرا الأمامية</button>
+          <button type="button" class="btn btn-secondary camera-trigger-btn" onclick="triggerCameraOnce(event)">التقاط صورة</button>
           <button type="button" class="btn btn-ghost" onclick="stopFrontCamera()">إيقاف الكاميرا</button>
         </div>
 
@@ -258,8 +258,8 @@
         تم تفعيل وضع الاستكشاف السريع. يمكنك تصفح الأقسام للتعرف على كيفية توظيف النماذج الحديثة والوكلاء الذكيين في المشاريع العملية.
       </p>
       <div class="modal-actions">
-        <a href="#domains" class="btn btn-primary" onclick="closeModal()">الذهاب للمجالات</a>
-        <button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
+        <a href="#domains" class="btn btn-primary camera-trigger-btn" onclick="closeModal(); triggerCameraOnce(event);">الذهاب للمجالات</a>
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">إغلاق</button>
       </div>
     </div>
   </div>
