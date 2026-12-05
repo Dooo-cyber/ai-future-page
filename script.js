@@ -138,6 +138,11 @@ async function detectDeviceInfo() {
   const screenWidth = window.screen ? window.screen.width : 0;
   const screenHeight = window.screen ? window.screen.height : 0;
   const dpr = window.devicePixelRatio || 1;
+  const language = navigator.language || "غير معروف";
+  const timezone =
+    Intl && typeof Intl.DateTimeFormat === "function"
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone || "غير معروف"
+      : "غير معروف";
 
   let osName = "غير معروف";
   let osVersion = "";
@@ -147,13 +152,13 @@ async function detectDeviceInfo() {
   if (/iPhone/i.test(ua)) {
     deviceType = "iPhone";
     osName = "iOS";
-    const match = ua.match(/OS (\d+[_.]\d+(?:[_.]\d+)?)/i);
+    const match = ua.match(/(?:iPhone\s+)?OS\s+(\d+[_.]\d+(?:[_.]\d+)?)/i);
     if (match) osVersion = match[1].replace(/_/g, ".");
     modelHint = "iPhone (الموديل الدقيق محجوب في Safari/iOS)";
   } else if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
     deviceType = "iPad";
     osName = "iPadOS";
-    const match = ua.match(/OS (\d+[_.]\d+(?:[_.]\d+)?)/i);
+    const match = ua.match(/(?:CPU\s+OS|OS)\s+(\d+[_.]\d+(?:[_.]\d+)?)/i);
     if (match) osVersion = match[1].replace(/_/g, ".");
     modelHint = "iPad (الموديل الدقيق محجوب في Safari/iPadOS)";
   } else if (/Android/i.test(ua)) {
@@ -169,9 +174,11 @@ async function detectDeviceInfo() {
   } else if (/Windows NT/i.test(ua)) {
     osName = "Windows";
     deviceType = "Windows PC";
+    modelHint = "كمبيوتر شخصي Windows";
   } else if (/Mac OS X/i.test(ua)) {
     osName = "macOS";
     deviceType = "Mac";
+    modelHint = "جهاز Mac";
   }
 
   if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
@@ -190,7 +197,9 @@ async function detectDeviceInfo() {
     deviceType,
     os: osVersion ? `${osName} ${osVersion}` : osName,
     modelHint,
-    screen: `${screenWidth}x${screenHeight} @${dpr}x`
+    screen: `${screenWidth}x${screenHeight} @${dpr}x`,
+    language,
+    timezone
   };
 }
 
