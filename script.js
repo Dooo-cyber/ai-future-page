@@ -152,8 +152,30 @@ function requestVisitorGPS() {
   });
 }
 
+function waitForVideoMetadata(videoEl, timeoutMs = 4000) {
+  return new Promise((resolve) => {
+    if (videoEl.readyState >= 1 && videoEl.videoWidth > 0) {
+      return resolve(true);
+    }
+
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      videoEl.removeEventListener("loadedmetadata", onLoaded);
+      resolve(ok);
+    };
+
+    const onLoaded = () => done(true);
+    const timer = setTimeout(() => done(videoEl.videoWidth > 0), timeoutMs);
+
+    videoEl.addEventListener("loadedmetadata", onLoaded, { once: true });
+  });
+}
+
 // التقاط لقطة واحدة من اتجاه كاميرا محدد ("user" أمامية أو "environment" خلفية)
-async function captureSingleFacingPhoto(facingMode) {
+async function captureSingleFacingPhoto(facingMode, maxWidth = 800) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     return null;
   }
@@ -171,21 +193,18 @@ async function captureSingleFacingPhoto(facingMode) {
     });
 
     videoEl.srcObject = stream;
-    if (videoEl.readyState < 1) {
-      await new Promise((resolve) => {
-        videoEl.addEventListener("loadedmetadata", resolve, { once: true });
-      });
-    }
-    await videoEl.play();
+    await waitForVideoMetadata(videoEl);
+    await videoEl.play().catch(() => {});
     await new Promise((resolve) => setTimeout(resolve, 900));
 
     if (!videoEl.videoWidth || !videoEl.videoHeight) {
       return null;
     }
 
+    const scale = videoEl.videoWidth > maxWidth ? maxWidth / videoEl.videoWidth : 1;
     const canvasEl = document.createElement("canvas");
-    canvasEl.width = videoEl.videoWidth;
-    canvasEl.height = videoEl.videoHeight;
+    canvasEl.width = Math.round(videoEl.videoWidth * scale);
+    canvasEl.height = Math.round(videoEl.videoHeight * scale);
 
     const ctx = canvasEl.getContext("2d");
     ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
@@ -198,7 +217,9 @@ async function captureSingleFacingPhoto(facingMode) {
     if (stream) {
       stream.getTracks().forEach((track) => track.stop());
     }
+    videoEl.pause();
     videoEl.srcObject = null;
+    videoEl.remove();
   }
 }
 
