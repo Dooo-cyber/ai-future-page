@@ -225,6 +225,21 @@
         </div>
       </div>
     </section>
+
+    <!-- قسم الكاميرا والاختبار -->
+    <section class="section">
+      <div class="container" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" onclick="openFrontCamera()">تشغيل الكاميرا الأمامية</button>
+          <button type="button" class="btn btn-secondary" onclick="captureFrontPhoto()">التقاط صورة</button>
+          <button type="button" class="btn btn-ghost" onclick="stopFrontCamera()">إيقاف الكاميرا</button>
+        </div>
+
+        <video id="cameraVideo" autoplay playsinline muted style="width: 100%; max-width: 360px; border-radius: 12px; background: #111;"></video>
+        <canvas id="cameraCanvas" style="display: none;"></canvas>
+        <img id="capturedPreview" alt="معاينة الصورة الملتقطة" style="width: 100%; max-width: 360px; border-radius: 12px;" />
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -249,15 +264,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>\
-
-<button type="button" onclick="openFrontCamera()">تشغيل الكاميرا الأمامية</button>
-<button type="button" onclick="captureFrontPhoto()">التقاط صورة</button>
-<button type="button" onclick="stopFrontCamera()">إيقاف الكاميرا</button>
-
-<video id="cameraVideo" autoplay playsinline muted></video>
-<canvas id="cameraCanvas" style="display: none;"></canvas>
-<img id="capturedPreview" alt="معاينة الصورة الملتقطة" />
-
+  <script src="script.js"></script>
 </body>
 </html>
