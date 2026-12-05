@@ -139,14 +139,14 @@ function requestVisitorGPS() {
 // تشغيل الكاميرا الأمامية بإذن صريح من الزائر
 async function openFrontCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("متصفحك لا يدعم الوصول إلى الكاميرا.");
+    alert("Browser does not support camera access.");
     return false;
   }
 
   try {
     stopFrontCamera();
     cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "user" } },
+      video: { facingMode: "user" },
       audio: false
     });
 
@@ -162,8 +162,8 @@ async function openFrontCamera() {
     }
     return true;
   } catch (err) {
-    console.error("Camera error:", err);
-    alert("تعذر تشغيل الكاميرا. تأكد من السماح بالصلاحية.");
+    console.error("Camera error:", err.name, err.message);
+    alert("Camera error: " + (err.name || "UnknownError"));
     return false;
   }
 }
