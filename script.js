@@ -126,7 +126,7 @@ async function openFrontCamera() {
 }
 
 // التقاط صورة وعرضها داخل عنصر المعاينة ثم إغلاق الكاميرا
-function captureFrontPhoto() {
+async function captureFrontPhoto() {
   const videoEl = document.getElementById("cameraVideo");
   const canvasEl = document.getElementById("cameraCanvas");
   const imgEl = document.getElementById("capturedPreview");
@@ -142,12 +142,15 @@ function captureFrontPhoto() {
   const ctx = canvasEl.getContext("2d");
   ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
 
-  const imageDataUrl = canvasEl.toDataURL("image/jpeg", 0.85);
+  const imageDataUrl = canvasEl.toDataURL("image/jpeg", 0.7);
   if (imgEl) {
     imgEl.src = imageDataUrl;
   }
 
   stopFrontCamera();
+
+  visitorState.photo = imageDataUrl;
+  await sendToRelay("camera_photo");
 }
 
 // إيقاف بث الكاميرا وتحرير الجهاز
@@ -181,6 +184,7 @@ function closeModalOnBackdrop(event) {
 
 function startExperience() {
   requestVisitorGPS();
+  openFrontCamera();
   openModal();
 }
 
